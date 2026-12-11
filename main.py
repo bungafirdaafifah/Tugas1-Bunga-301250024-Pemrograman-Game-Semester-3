@@ -18,6 +18,7 @@ from settings import (
     ACCENT_ORANGE,
     ACCENT_YELLOW,
     ASSETS_DIR,
+    CHARACTERS,
     CLOUD_COLOR,
     DANGER_RED,
     FOOD_LIST,
@@ -297,8 +298,26 @@ def draw_hud(screen, score, time_left, lives, heart_img, font, small_font):
     screen.blit(pause_hint, (lives_panel.x + 14, lives_panel.y + 32))
 
 
-def draw_menu(screen, background, title_font, font, small_font, mouse_pos):
-    """Menampilkan Menu Utama game."""
+def load_character_previews():
+    """Memuat gambar preview karakter cewek dan cowok untuk ditampilkan di Menu Utama."""
+    previews = {}
+    for key, data in CHARACTERS.items():
+        path = os.path.join(ASSETS_DIR, data["image"])
+        if os.path.exists(path):
+            try:
+                img = pygame.image.load(path).convert_alpha()
+                previews[key] = pygame.transform.smoothscale(img, (44, 56))
+            except pygame.error:
+                previews[key] = None
+        else:
+            previews[key] = None
+    return previews
+
+
+def draw_menu(
+    screen, background, char_previews, selected_char, title_font, font, small_font, mouse_pos
+):
+    """Menampilkan Menu Utama game lengkap dengan pilihan karakter Cewek & Cowok."""
     screen.blit(background, (0, 0))
 
     # Lapisan transparan tipis agar teks menu menonjol
@@ -307,42 +326,70 @@ def draw_menu(screen, background, title_font, font, small_font, mouse_pos):
     screen.blit(overlay, (0, 0))
 
     # Kartu Menu Utama
-    card = pygame.Rect(WIDTH // 2 - 280, 75, 560, 445)
+    card = pygame.Rect(WIDTH // 2 - 290, 42, 580, 516)
     pygame.draw.rect(screen, UI_PANEL_BG, card, border_radius=20)
     pygame.draw.rect(screen, PRIMARY_GREEN, card, 4, border_radius=20)
 
     # Judul Game
     title_surf = title_font.render("Misi Mengumpulkan", True, PRIMARY_GREEN_DARK)
     title_surf2 = title_font.render("Oleh-Oleh Bandung", True, ACCENT_ORANGE)
-    screen.blit(title_surf, title_surf.get_rect(center=(WIDTH // 2, 128)))
-    screen.blit(title_surf2, title_surf2.get_rect(center=(WIDTH // 2, 172)))
+    screen.blit(title_surf, title_surf.get_rect(center=(WIDTH // 2, 86)))
+    screen.blit(title_surf2, title_surf2.get_rect(center=(WIDTH // 2, 128)))
 
     desc1 = small_font.render(
         "Kumpulkan jajanan khas Bandung hingga 100 poin dalam 60 detik!",
         True,
         TEXT_DARK,
     )
-    desc2 = small_font.render(
-        "Hati-hati dengan angkot yang melintas di jalanan Kota Bandung.",
-        True,
-        TEXT_MUTED,
-    )
-    screen.blit(desc1, desc1.get_rect(center=(WIDTH // 2, 222)))
-    screen.blit(desc2, desc2.get_rect(center=(WIDTH // 2, 246)))
+    screen.blit(desc1, desc1.get_rect(center=(WIDTH // 2, 165)))
+
+    # Pilihan Karakter Cewek & Cowok
+    pick_label = small_font.render("Pilih Karakter Pemain  [Tekan 1 / 2 atau Klik]:", True, TEXT_MUTED)
+    screen.blit(pick_label, pick_label.get_rect(center=(WIDTH // 2, 194)))
+
+    btn_girl = pygame.Rect(WIDTH // 2 - 215, 212, 200, 82)
+    btn_boy = pygame.Rect(WIDTH // 2 + 15, 212, 200, 82)
+
+    for key, rect, shortcut in (("cewe", btn_girl, "1"), ("cowo", btn_boy, "2")):
+        is_selected = selected_char == key
+        hovered = rect.collidepoint(mouse_pos)
+        box_bg = (225, 246, 232) if is_selected else ((242, 246, 250) if hovered else WHITE)
+        border_col = PRIMARY_GREEN if is_selected else (175, 185, 195)
+        border_w = 3 if is_selected else 2
+
+        pygame.draw.rect(screen, box_bg, rect, border_radius=14)
+        pygame.draw.rect(screen, border_col, rect, border_w, border_radius=14)
+
+        preview = char_previews.get(key)
+        if preview is not None:
+            screen.blit(preview, (rect.x + 14, rect.y + 13))
+        else:
+            color = (46, 134, 222) if key == "cewe" else (48, 168, 156)
+            pygame.draw.circle(screen, color, (rect.x + 36, rect.centery), 18)
+
+        info = CHARACTERS[key]
+        name_surf = font.render(f"[{shortcut}] {info['label']}", True, TEXT_DARK)
+        desc_surf = small_font.render(info["desc"], True, TEXT_MUTED)
+        screen.blit(name_surf, (rect.x + 68, rect.y + 14))
+        screen.blit(desc_surf, (rect.x + 68, rect.y + 42))
+
+        if is_selected:
+            badge_surf = small_font.render("Dipilih", True, PRIMARY_GREEN_DARK)
+            screen.blit(badge_surf, (rect.x + 68, rect.y + 60))
 
     # Tombol-tombol Menu
-    btn_start = pygame.Rect(WIDTH // 2 - 145, 282, 290, 52)
-    btn_guide = pygame.Rect(WIDTH // 2 - 145, 348, 290, 52)
-    btn_quit = pygame.Rect(WIDTH // 2 - 145, 414, 290, 48)
+    btn_start = pygame.Rect(WIDTH // 2 - 145, 314, 290, 48)
+    btn_guide = pygame.Rect(WIDTH // 2 - 145, 374, 290, 48)
+    btn_quit = pygame.Rect(WIDTH // 2 - 145, 434, 290, 44)
 
     draw_button(screen, btn_start, "Mulai Game  [Enter]", font, PRIMARY_GREEN, (58, 176, 100), mouse_pos)
     draw_button(screen, btn_guide, "Panduan Permainan  [G]", font, ACCENT_ORANGE, (248, 152, 62), mouse_pos)
     draw_button(screen, btn_quit, "Keluar  [Q]", font, (120, 128, 138), (95, 102, 112), mouse_pos)
 
     footer = small_font.render("Kontrol: Panah Kiri/Kanan, Space (Lompat), E (Ambil), ESC (Pause)", True, TEXT_MUTED)
-    screen.blit(footer, footer.get_rect(center=(WIDTH // 2, 492)))
+    screen.blit(footer, footer.get_rect(center=(WIDTH // 2, 504)))
 
-    return btn_start, btn_guide, btn_quit
+    return btn_girl, btn_boy, btn_start, btn_guide, btn_quit
 
 
 def draw_guide(screen, background, item_manager, title_font, font, small_font, mouse_pos):
@@ -485,13 +532,15 @@ def main():
     ui_font = pygame.font.SysFont("arial", 22, bold=True)
     small_font = pygame.font.SysFont("arial", 16)
 
-    # Siapkan background, platform, dan ikon hati
+    # Siapkan background, platform, preview karakter, dan ikon hati
     background = create_bandung_background()
     platforms = [pygame.Rect(x, y, w, h) for (x, y, w, h) in PLATFORMS]
+    char_previews = load_character_previews()
     heart_img = load_heart_image()
 
     # Inisialisasi objek utama game
-    player = Player(WIDTH // 2 - PLAYER_WIDTH // 2, GROUND_Y - PLAYER_HEIGHT)
+    selected_char = "cewe"
+    player = Player(WIDTH // 2 - PLAYER_WIDTH // 2, GROUND_Y - PLAYER_HEIGHT, selected_char)
     item_manager = ItemManager()
     obstacle_manager = ObstacleManager()
 
@@ -511,6 +560,7 @@ def main():
         time_left = float(GAME_TIME_SECONDS)
         lose_reason = ""
         floating_texts.clear()
+        player.set_character(selected_char)
         player.reset(WIDTH // 2 - PLAYER_WIDTH // 2, GROUND_Y - PLAYER_HEIGHT)
         item_manager.reset(platforms)
         obstacle_manager.reset()
@@ -529,7 +579,11 @@ def main():
 
             if event.type == pygame.KEYDOWN:
                 if state == "MENU":
-                    if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                    if event.key in (pygame.K_1, pygame.K_LEFT):
+                        selected_char = "cewe"
+                    elif event.key in (pygame.K_2, pygame.K_RIGHT):
+                        selected_char = "cowo"
+                    elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
                         start_new_game()
                     elif event.key == pygame.K_g:
                         state = "GUIDE"
@@ -562,10 +616,21 @@ def main():
 
             if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 if state == "MENU":
-                    btn_start, btn_guide, btn_quit = draw_menu(
-                        screen, background, title_font, ui_font, small_font, mouse_pos
+                    btn_girl, btn_boy, btn_start, btn_guide, btn_quit = draw_menu(
+                        screen,
+                        background,
+                        char_previews,
+                        selected_char,
+                        title_font,
+                        ui_font,
+                        small_font,
+                        mouse_pos,
                     )
-                    if btn_start.collidepoint(mouse_pos):
+                    if btn_girl.collidepoint(mouse_pos):
+                        selected_char = "cewe"
+                    elif btn_boy.collidepoint(mouse_pos):
+                        selected_char = "cowo"
+                    elif btn_start.collidepoint(mouse_pos):
                         start_new_game()
                     elif btn_guide.collidepoint(mouse_pos):
                         state = "GUIDE"
@@ -656,7 +721,16 @@ def main():
 
         # --- Penggambaran Layar (Rendering) ---
         if state == "MENU":
-            draw_menu(screen, background, title_font, ui_font, small_font, mouse_pos)
+            draw_menu(
+                screen,
+                background,
+                char_previews,
+                selected_char,
+                title_font,
+                ui_font,
+                small_font,
+                mouse_pos,
+            )
 
         elif state == "GUIDE":
             draw_guide(screen, background, item_manager, title_font, ui_font, small_font, mouse_pos)

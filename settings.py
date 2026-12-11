@@ -76,6 +76,20 @@ PLAYER_SPEED = 5.5
 PLAYER_JUMP = -16.5
 INVINCIBLE_TIME_MS = 1500  # Waktu kebal sesaat setelah tertabrak angkot (1.5 detik)
 
+# Pilihan karakter pemain (cewek & cowok)
+CHARACTERS = {
+    "cewe": {
+        "label": "Cewek",
+        "desc": "Hijab Biru",
+        "image": "player_girl.png",
+    },
+    "cowo": {
+        "label": "Cowok",
+        "desc": "Topi Oranye",
+        "image": "player_boy.png",
+    },
+}
+
 # --- Pengaturan Gameplay ---
 GAME_TIME_SECONDS = 60  # Timer permainan 60 detik
 TARGET_SCORE = 100      # Target skor untuk menang

@@ -8,6 +8,7 @@ import os
 import pygame
 from settings import (
     ASSETS_DIR,
+    CHARACTERS,
     GROUND_Y,
     GRAVITY,
     INVINCIBLE_TIME_MS,
@@ -20,23 +21,36 @@ from settings import (
 
 
 class Player:
-    """Kelas untuk mengendalikan karakter pemain."""
+    """Kelas untuk mengendalikan karakter pemain (cewek atau cowok)."""
 
-    def __init__(self, x, y):
+    def __init__(self, x, y, character="cewe"):
         self.rect = pygame.Rect(x, y, PLAYER_WIDTH, PLAYER_HEIGHT)
         self.vel_y = 0.0
         self.on_ground = False
         self.facing_right = True
         self.invincible_until = 0
+        self.character = character
 
         # Muat gambar karakter PNG transparan jika tersedia
         self.image_right = None
         self.image_left = None
         self._load_image()
 
+    def set_character(self, character):
+        """Mengganti karakter pemain (cewe / cowo) dan memuat ulang gambarnya."""
+        if character in CHARACTERS:
+            self.character = character
+            self._load_image()
+
     def _load_image(self):
         """Memuat gambar karakter dari folder assets/, atau gunakan placeholder jika gagal."""
-        image_path = os.path.join(ASSETS_DIR, "player.png")
+        filename = CHARACTERS.get(self.character, {}).get("image", "player.png")
+        image_path = os.path.join(ASSETS_DIR, filename)
+        if not os.path.exists(image_path):
+            image_path = os.path.join(ASSETS_DIR, "player.png")
+
+        self.image_right = None
+        self.image_left = None
         if os.path.exists(image_path):
             try:
                 loaded = pygame.image.load(image_path).convert_alpha()
@@ -122,17 +136,31 @@ class Player:
             sprite = self.image_right if self.facing_right else self.image_left
             screen.blit(sprite, self.rect)
         else:
-            # Placeholder bentuk sederhana (cewek berhijab biru) jika gambar PNG belum tersedia
-            body_rect = pygame.Rect(
-                self.rect.x + 10, self.rect.y + 24, self.rect.width - 20, self.rect.height - 24
-            )
-            pygame.draw.rect(screen, (232, 244, 255), body_rect, border_radius=8)
+            # Placeholder bentuk sederhana jika gambar PNG belum tersedia
             head_center = (self.rect.centerx, self.rect.y + 17)
-            # Hijab biru membingkai kepala dan bahu
-            pygame.draw.circle(screen, (46, 134, 222), head_center, 17)
-            pygame.draw.ellipse(
-                screen,
-                (46, 134, 222),
-                (self.rect.centerx - 16, self.rect.y + 22, 32, 18),
-            )
-            pygame.draw.circle(screen, (252, 214, 182), head_center, 11)
+            if self.character == "cowo":
+                body_rect = pygame.Rect(
+                    self.rect.x + 10, self.rect.y + 22, self.rect.width - 20, self.rect.height - 22
+                )
+                pygame.draw.rect(screen, (48, 168, 156), body_rect, border_radius=8)
+                pygame.draw.circle(screen, (252, 214, 180), head_center, 14)
+                pygame.draw.arc(
+                    screen,
+                    (242, 142, 46),
+                    (self.rect.centerx - 14, self.rect.y, 28, 22),
+                    0,
+                    3.14,
+                    5,
+                )
+            else:
+                body_rect = pygame.Rect(
+                    self.rect.x + 10, self.rect.y + 24, self.rect.width - 20, self.rect.height - 24
+                )
+                pygame.draw.rect(screen, (232, 244, 255), body_rect, border_radius=8)
+                pygame.draw.circle(screen, (46, 134, 222), head_center, 17)
+                pygame.draw.ellipse(
+                    screen,
+                    (46, 134, 222),
+                    (self.rect.centerx - 16, self.rect.y + 22, 32, 18),
+                )
+                pygame.draw.circle(screen, (252, 214, 182), head_center, 11)

@@ -25,6 +25,7 @@ Pemain mengendalikan karakter yang menjelajahi suasana Kota Bandung (lengkap den
 
 ## Kontrol Keyboard
 
+- **1 / 2** (di Menu Utama) : Memilih karakter **Cewek (Hijab Biru)** atau **Cowok (Topi Oranye)** (bisa juga diklik langsung)
 - **Panah Kiri (`←`)** : Bergerak ke kiri
 - **Panah Kanan (`→`)** : Bergerak ke kanan
 - **Space** : Melompat
